@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mobile App Permissions – HiGHS Attack Simulator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050711;
+      --bg-panel: #0b1020;
+      --bg-card: #101629;
+      --accent: #38bdf8;
+      --danger: #f97373;
+      --success: #4ade80;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --border-soft: #111827;
+      --badge: #111827;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: radial-gradient(circle at top, #0b1120 0, #020617 45%, #000 85%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-root {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.25rem 1.75rem 2.5rem;
+    }
+
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .title-block h1 {
+      font-size: 1.6rem;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .title-block h1 span.icon { font-size: 1.4rem; }
+
+    .title-block p {
+      margin-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 36rem;
+    }
+
+    .badge {
+      background: var(--badge);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 1.25rem;
+      align-items: flex-start;
+    }
+
+    .panel {
+      background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(15,23,42,0.96));
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      padding: 1.1rem 1.3rem 1.4rem;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+
+    .panel h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.17em;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+
+    .panel h2 span.label {
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 0.55rem;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.55rem;
+    }
+
+    .card {
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.08) 0, transparent 55%),
+        radial-gradient(circle at bottom right, rgba(59,130,246,0.09) 0, transparent 55%),
+        var(--bg-card);
+      border-radius: 0.9rem;
+      border: 1px solid var(--border-soft);
+      padding: 0.7rem 0.75rem 0.75rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .card-title span.icon { font-size: 1.05rem; }
+
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.8);
+      color: var(--muted);
+      align-self: flex-start;
+    }
+
+    .perm-list,
+    .control-list {
+      margin-top: 0.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .perm-item,
+    .control-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .perm-item input,
+    .control-item input {
+      margin-top: 0.05rem;
+      accent-color: var(--accent);
+    }
+
+    .perm-label-main {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .risk-pill {
+      font-size: 0.68rem;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(248,113,113,0.8);
+      color: #fecaca;
+      background: rgba(127,29,29,0.15);
+    }
+
+    .control-cost { font-size: 0.7rem; color: var(--muted); }
+
+    .config-footer {
+      margin-top: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .slider-row input[type="range"] { flex: 1; }
+
+    .slider-row span {
+      min-width: 2.6rem;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .metric-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15,23,42,0.9);
+      border-radius: 0.65rem;
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--border);
+      margin-bottom: 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .metric-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .metric-chip span.value { font-weight: 600; }
+
+    .metric-chip.positive span.value { color: var(--success); }
+    .metric-chip.negative span.value { color: var(--danger); }
+
+    .metric-chip.primary {
+      border-color: rgba(56,189,248,0.9);
+      background: radial-gradient(circle at top, rgba(56,189,248,0.14) 0, rgba(15,23,42,0.97) 55%);
+    }
+
+    .metric-chip.primary span.value { color: #7dd3fc; }
+
+    table.attack-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-top: 0.4rem;
+    }
+
+    table.attack-table th,
+    table.attack-table td {
+      padding: 0.38rem 0.4rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    table.attack-table thead {
+      background: rgba(15,23,42,0.95);
+    }
+
+    table.attack-table th {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    table.attack-table tr.highlight {
+      background: linear-gradient(90deg, rgba(34,197,94,0.16), transparent);
+    }
+
+    table.attack-table tr.unreachable td { color: #4b5563; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      border: 1px solid rgba(148,163,184,0.7);
+      color: var(--muted);
+    }
+
+    .pill.badge-orange {
+      border-color: #f97316;
+      color: #fed7aa;
+      background: rgba(248,148,61,0.15);
+    }
+
+    .pill.badge-blue {
+      border-color: #60a5fa;
+      color: #bfdbfe;
+      background: rgba(37,99,235,0.15);
+    }
+
+    .explanation {
+      margin-top: 0.7rem;
+      padding: 0.6rem 0.65rem;
+      border-radius: 0.7rem;
+      background: rgba(15,23,42,0.85);
+      border: 1px dashed var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .explanation strong { color: var(--text); }
+
+    .tagline {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(148,163,184,0.55);
+      border-top-color: var(--accent);
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="app-root">
+  <header class="app-header">
+    <div class="title-block">
+      <h1><span class="icon">📱</span> Mobile Permission Game <span style="opacity:0.6;font-size:0.8rem;">(HiGHS attacker)</span></h1>
+      <p>Configure a mobile app's Android permissions & controls. The attacker then picks an optimal portfolio of MITRE-style attacks, solved by HiGHS optimizer.</p>
+    </div>
+    <div class="badge">
+      <span style="font-size:0.9rem;">♟</span>
+      Defender commits config → attacker best-responds
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2><span class="label">DEFENDER</span> Configure mobile app</h2>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title"><span class="icon">📡</span>Android Permissions</div>
+            <div class="card-sub">Risky capabilities that unlock attack chains.</div>
+          </div>
+        </div>
+        <div class="config-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="icon">💬</span>SMS</div>
+                <div class="card-sub">2FA codes, messages, identity clues.</div>
+              </div>
+              <span class="tag">OWASP: M1, M3, M6</span>
+            </div>
+            <div class="perm-list">
+              <label class="perm-item">
+                <input type="checkbox" data-permission="READ_SMS">
+                <div><div class="perm-label-main"><span>READ_SMS (read SMS)</span><span class="risk-pill">risk: high</span></div></div>
+              </label>
+              <label class="perm-item">
+                <input type="checkbox" data-permission="RECEIVE_SMS">
+                <div><div class="perm-label-main"><span>RECEIVE_SMS (receive SMS)</span><span class="risk-pill">risk: high</span></div></div>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="icon">📍</span>Location</div>
+                <div class="card-sub">Precise / coarse location tracking.</div>
+              </div>
+              <span class="tag">OWASP: M6</span>
+            </div>
+            <div class="perm-list">
+              <label class="perm-item">
+                <input type="checkbox" data-permission="ACCESS_FINE_LOCATION">
+                <div class="perm-label-main"><span>ACCESS_FINE_LOCATION</span><span class="risk-pill">risk: high</span></div>
+              </label>
+              <label class="perm-item">
+                <input type="checkbox" data-permission="ACCESS_COARSE_LOCATION">
+                <div class="perm-label-main"><span>ACCESS_COARSE_LOCATION</span><span class="risk-pill">risk: medium</span></div>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="icon">💾</span>Storage</div>
+                <div class="card-sub">External storage access and data dumps.</div>
+              </div>
+              <span class="tag">OWASP: M1, M8, M9</span>
+            </div>
+            <div class="perm-list">
+              <label class="perm-item">
+                <input type="checkbox" data-permission="READ_EXTERNAL_STORAGE">
+                <div class="perm-label-main"><span>READ_EXTERNAL_STORAGE</span><span class="risk-pill">risk: high</span></div>
+              </label>
+              <label class="perm-item">
+                <input type="checkbox" data-permission="WRITE_EXTERNAL_STORAGE">
+                <div class="perm-label-main"><span>WRITE_EXTERNAL_STORAGE</span><span class="risk-pill">risk: high</span></div>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="icon">👥</span>Contacts</div>
+                <div class="card-sub">Address book and social graph.</div>
+              </div>
+              <span class="tag">OWASP: M6</span>
+            </div>
+            <div class="perm-list">
+              <label class="perm-item">
+                <input type="checkbox" data-permission="READ_CONTACTS">
+                <div class="perm-label-main"><span>READ_CONTACTS</span><span class="risk-pill">risk: medium</span></div>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title"><span class="icon">📷</span>Camera</div>
+                <div class="card-sub">Visual capture & surveillance.</div>
+              </div>
+              <span class="tag">OWASP: M6</span>
+            </div>
+            <div class="perm-list">
+              <label class="perm-item">
+                <input type="checkbox" data-permission="CAMERA">
+                <div class="perm-label-main"><span>CAMERA</span><span class="risk-pill">risk: high</span></div>
+              </label>
+            </div>
+          </div>
+          <div></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0.75rem;">
+        <div class="card-header">
+          <div class="card-title"><span class="icon">🛡️</span>Defensive controls</div>
+          <div class="card-sub">Mitigations that disrupt attack chains.</div>
+        </div>
+        <div class="config-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">🔐</span>Storage & Data</div>
+              <span class="tag">cost: 2–3</span>
+            </div>
+            <div class="control-list">
+              <label class="control-item">
+                <input type="checkbox" data-control="INT_STORAGE_ONLY">
+                <div><div>Use internal encrypted storage only</div><div class="control-cost">cost: 2</div></div>
+              </label>
+              <label class="control-item">
+                <input type="checkbox" data-control="KEYSTORE_TOKENS">
+                <div><div>Use OS keystore / token vault</div><div class="control-cost">cost: 3</div></div>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">🔑</span>SMS & Auth</div>
+              <span class="tag">cost: 1–2</span>
+            </div>
+            <div class="control-list">
+              <label class="control-item">
+                <input type="checkbox" data-control="NO_SMS_2FA">
+                <div><div>Avoid SMS-based 2FA in app</div><div class="control-cost">cost: 2</div></div>
+              </label>
+              <label class="control-item">
+                <input type="checkbox" data-control="SMS_SCOPE_OTP">
+                <div><div>Limit SMS scope to OTP only</div><div class="control-cost">cost: 1</div></div>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">🕵️</span>Privacy & Permissions</div>
+              <span class="tag">cost: 1–2</span>
+            </div>
+            <div class="control-list">
+              <label class="control-item">
+                <input type="checkbox" data-control="RUNTIME_REVIEW">
+                <div><div>Aggressive runtime permission review</div><div class="control-cost">cost: 1</div></div>
+              </label>
+              <label class="control-item">
+                <input type="checkbox" data-control="DATA_MINIMIZATION">
+                <div><div>Data minimization policies</div><div class="control-cost">cost: 1</div></div>
+              </label>
+            </div>
+          </div>
+          <div></div>
+        </div>
+        <div class="config-footer">
+          <div>Defense cost: <span id="defense-cost">0.0</span></div>
+          <div class="slider-row">
+            <span style="font-size:0.78rem;color:var(--muted);">Attacker budget</span>
+            <input id="attacker-budget" type="range" min="1" max="10" step="1" value="4">
+            <span id="attacker-budget-label">4</span>
+          </div>
+        </div>
+      </div>
+      <div class="tagline">Change permissions/controls to see how the HiGHS attacker reallocates effort.</div>
+    </section>
+    <section class="panel">
+      <h2><span class="label">ATTACKER</span> Best-response & risk view</h2>
+      <div class="metric-strip">
+        <div class="metric-chip primary">
+          <span>Attacker best-response utility:</span>
+          <span class="value" id="attacker-utility">0.00</span>
+        </div>
+        <div style="display:flex; gap:0.4rem;">
+          <div class="metric-chip"><span>Permissions:</span><span class="value" id="perm-count">0</span></div>
+          <div class="metric-chip"><span>Controls:</span><span class="value" id="control-count">0</span></div>
+          <div class="metric-chip negative"><span>Defender utility:</span><span class="value" id="defender-utility">0.00</span></div>
+        </div>
+      </div>
+      <table class="attack-table">
+        <thead>
+        <tr>
+          <th>Attack (MITRE)</th>
+          <th>Requires</th>
+          <th>OWASP risks</th>
+          <th>Impact</th>
+          <th>Cost</th>
+          <th>Reachable?</th>
+          <th>Mitigated?</th>
+          <th>Attacker util.</th>
+        </tr>
+        </thead>
+        <tbody id="attack-table-body"></tbody>
+      </table>
+      <div class="explanation" id="explanation-box">
+        <span class="spinner" id="solver-spinner" style="margin-right:0.4rem;"></span>
+        <strong>Loading HiGHS…</strong> Serve over http:// (not file://) so the WASM can be fetched.
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="highs_wasm.js"></script>
+<script>
+  const ATTACK_CATALOG = [
+    { id: 'SMS_TAKEOVER', name: 'SMS 2FA Account Takeover', mitre: 'T1412',
+      requires: ['READ_SMS'], owasp: ['M1 Improper Platform Usage', 'M3 Insecure AuthN', 'M6 Privacy'],
+      baseImpact: 7.0, baseCost: 3.0 },
+    { id: 'LOCATION_TRACK', name: 'Continuous Location Tracking', mitre: 'T1430',
+      requires: ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION'], owasp: ['M6 Inadequate Privacy Controls'],
+      baseImpact: 6.0, baseCost: 2.0 },
+    { id: 'STORAGE_DUMP', name: 'External Storage Data Dump', mitre: 'T1410',
+      requires: ['READ_EXTERNAL_STORAGE'], owasp: ['M1 Improper Usage', 'M8 Security Misconfig', 'M9 Insecure Data Storage'],
+      baseImpact: 8.0, baseCost: 4.0 },
+    { id: 'CONTACT_GRAPH', name: 'Contacts Graph Profiling', mitre: 'T1412-like',
+      requires: ['READ_CONTACTS'], owasp: ['M6 Inadequate Privacy Controls'],
+      baseImpact: 6.0, baseCost: 2.0 },
+    { id: 'CAMERA_SPY', name: 'Silent Camera Spying', mitre: 'T1411',
+      requires: ['CAMERA'], owasp: ['M6 Inadequate Privacy Controls'],
+      baseImpact: 7.0, baseCost: 3.0 }
+  ];
+
+  const CONTROL_COSTS = { 'INT_STORAGE_ONLY': 2, 'KEYSTORE_TOKENS': 3, 'NO_SMS_2FA': 2, 'SMS_SCOPE_OTP': 1, 'RUNTIME_REVIEW': 1, 'DATA_MINIMIZATION': 1 };
+
+  const CONTROL_MITIGATION = {
+    'INT_STORAGE_ONLY': { 'STORAGE_DUMP': 0.3 },
+    'KEYSTORE_TOKENS': { 'STORAGE_DUMP': 0.4 },
+    'NO_SMS_2FA': { 'SMS_TAKEOVER': 0.1 },
+    'SMS_SCOPE_OTP': { 'SMS_TAKEOVER': 0.6 },
+    'RUNTIME_REVIEW': { 'CONTACT_GRAPH': 0.6, 'LOCATION_TRACK': 0.7 },
+    'DATA_MINIMIZATION': { 'CONTACT_GRAPH': 0.4, 'LOCATION_TRACK': 0.7, 'CAMERA_SPY': 0.7 }
+  };
+
+  const ATTACK_EFFORT = { 'SMS_TAKEOVER': 2.5, 'LOCATION_TRACK': 2.0, 'STORAGE_DUMP': 3.0, 'CONTACT_GRAPH': 2.0, 'CAMERA_SPY': 2.0 };
+
+  let Module = null;
+  let highsInitPromise = null;
+
+  function initHiGHS() {
+    if (Module) return Promise.resolve(true);
+    if (highsInitPromise) return highsInitPromise;
+    if (typeof createModule !== 'function') {
+      console.error('createModule not found');
+      return Promise.resolve(false);
+    }
+    highsInitPromise = createModule().then(m => {
+      Module = m;
+      console.log('HiGHS loaded!');
+      const expl = document.getElementById('explanation-box');
+      if (expl) expl.innerHTML = '<strong>HiGHS ready.</strong>';
+      const spin = document.getElementById('solver-spinner');
+      if (spin) spin.style.display = 'none';
+      return true;
+    }).catch(err => {
+      console.error('HiGHS init failed:', err);
+      return false;
+    });
+    return highsInitPromise;
+  }
+
+  function solveGreedy(candidates, budgetB) {
+    const sorted = [...candidates].sort((a, b) => (b.utility / b.effort) - (a.utility / a.effort));
+    let remaining = budgetB;
+    const chosenIds = new Set();
+    let attackerUtility = 0;
+    for (const a of sorted) {
+      if (a.effort <= remaining) {
+        remaining -= a.effort;
+        chosenIds.add(a.id);
+        attackerUtility += a.utility;
+      }
+    }
+    return { chosenIds, attackerUtility, status: 'Greedy fallback' };
+  }
+
+  /**
+   * HiGHS LP solver - PRIMARY
+   * 
+   * HiGHS always MINIMIZES. To MAXIMIZE utility:
+   *   min Σ (-utility_j) * y_j  ≡  max Σ utility_j * y_j
+   * 
+   * Negate objective value at the end.
+   */
+  async function solveWithHiGHS(candidates, budgetB) {
+    const m = Module;
+    const solver = new m.HiGHSSolver();
+    const n = candidates.length;
+    const INF = 1e20;
+
+    const vColCost = new m.VectorDouble();
+    const vColLower = new m.VectorDouble();
+    const vColUpper = new m.VectorDouble();
+    const vRowLower = new m.VectorDouble();
+    const vRowUpper = new m.VectorDouble();
+    const vAStart = new m.VectorInt();
+    const vAIndex = new m.VectorInt();
+    const vAValue = new m.VectorDouble();
+
+    // NEGATE utility for maximization (HiGHS always minimizes)
+    for (let j = 0; j < n; j++) {
+      vColCost.push_back(-candidates[j].utility);
+      vColLower.push_back(0.0);
+      vColUpper.push_back(1.0);
+    }
+
+    // Budget constraint: Σ effort_j * y_j <= budget
+    vRowLower.push_back(-INF);
+    vRowUpper.push_back(budgetB);
+
+    // CSC matrix
+    for (let j = 0; j < n; j++) {
+      vAStart.push_back(j);
+      vAIndex.push_back(0);
+      vAValue.push_back(candidates[j].effort);
+    }
+    vAStart.push_back(n);
+
+    solver.setupLP(n, 1, vColCost, vColLower, vColUpper, vRowLower, vRowUpper, vAStart, vAIndex, vAValue);
+
+    const status = solver.solve();
+    const objValue = solver.getObjectiveValue();
+    const solution = solver.getSolution();
+
+    const trueObjective = -objValue;  // Negate back for maximization
+
+    console.log('HiGHS status:', status, '| Raw obj:', objValue, '| True obj (max):', trueObjective);
+
+    const chosenIds = new Set();
+    let attackerUtility = 0;
+    let usedBudget = 0;
+
+    const lpSolution = [];
+    if (solution && typeof solution.size === 'function') {
+      for (let j = 0; j < Math.min(n, solution.size()); j++) {
+        const y = solution.get(j);
+        lpSolution.push({ attack: candidates[j], y });
+        console.log(`  y[${candidates[j].id}] = ${y.toFixed(4)}`);
+      }
+    }
+
+    // Select attacks where y > 0.5 (rounding LP relaxation to 0-1)
+    lpSolution.sort((a, b) => b.y - a.y);
+    for (const item of lpSolution) {
+      const a = item.attack;
+      if (item.y > 0.5 && a.effort <= (budgetB - usedBudget)) {
+        chosenIds.add(a.id);
+        attackerUtility += a.utility;
+        usedBudget += a.effort;
+        console.log(`  SELECTED: ${a.id}`);
+      }
+    }
+
+    solver.delete();
+    vColCost.delete(); vColLower.delete(); vColUpper.delete();
+    vRowLower.delete(); vRowUpper.delete();
+    vAStart.delete(); vAIndex.delete(); vAValue.delete();
+
+    const statusMsg = Math.abs(trueObjective - attackerUtility) < 0.01 ? 'HiGHS optimal' : `HiGHS (LP: ${trueObjective.toFixed(2)})`;
+    return { chosenIds, attackerUtility, status: statusMsg };
+  }
+
+  async function solveAttackerPortfolio(attacks, budgetB) {
+    const candidates = attacks.filter(a => a.reachable && a.utility > 0);
+    console.log('=== Attacker Optimization ===');
+    console.log('Budget:', budgetB, '| Candidates:', candidates.map(c => `${c.id}(u=${c.utility.toFixed(1)},e=${c.effort})`));
+
+    if (candidates.length === 0) {
+      return { chosenIds: new Set(), attackerUtility: 0, status: 'No profitable attacks' };
+    }
+
+    const highsOk = await initHiGHS();
+    if (!highsOk || !Module) {
+      return solveGreedy(candidates, budgetB);
+    }
+
+    try {
+      return await solveWithHiGHS(candidates, budgetB);
+    } catch (error) {
+      console.error('HiGHS error:', error);
+      return solveGreedy(candidates, budgetB);
+    }
+  }
+
+  function getSelectedPermissions() {
+    return [...document.querySelectorAll('input[data-permission]:checked')].map(cb => cb.dataset.permission);
+  }
+
+  function getSelectedControls() {
+    return [...document.querySelectorAll('input[data-control]:checked')].map(cb => cb.dataset.control);
+  }
+
+  function computeDefenseCost(controls) {
+    return controls.reduce((sum, c) => sum + (CONTROL_COSTS[c] || 0), 0);
+  }
+
+  function mitigationFactor(attackId, controls) {
+    let factor = 1.0;
+    for (const c of controls) {
+      const map = CONTROL_MITIGATION[c];
+      if (map && map[attackId]) factor *= map[attackId];
+    }
+    return factor;
+  }
+
+  function buildAttackInstances(perms, controls) {
+    const permSet = new Set(perms);
+    return ATTACK_CATALOG.map(def => {
+      const reachable = def.requires.every(p => permSet.has(p));
+      const factor = mitigationFactor(def.id, controls);
+      const impact = def.baseImpact * factor;
+      const mitigated = factor < 1.0;
+      const utility = reachable ? (impact - def.baseCost) : 0;
+      const effort = ATTACK_EFFORT[def.id] || 2.0;
+      return { ...def, reachable, impact, mitigated, cost: def.baseCost, utility, effort, loss: impact };
+    });
+  }
+
+  function renderAttackTable(attacks, chosenIds) {
+    const tbody = document.getElementById('attack-table-body');
+    tbody.innerHTML = '';
+    for (const att of attacks) {
+      const tr = document.createElement('tr');
+      if (!att.reachable) tr.classList.add('unreachable');
+      if (chosenIds && chosenIds.has(att.id)) tr.classList.add('highlight');
+      tr.innerHTML = `
+        <td>${att.name}<div class="pill badge-blue" style="margin-top:2px;">${att.mitre}</div></td>
+        <td>${att.requires.join(', ') || '—'}</td>
+        <td style="max-width:12rem;">${att.owasp.join('; ')}</td>
+        <td>${att.impact.toFixed(2)}</td>
+        <td>${att.cost.toFixed(2)}</td>
+        <td>${att.reachable ? '<span class="pill badge-blue">yes</span>' : '<span class="pill">no</span>'}</td>
+        <td>${att.mitigated ? '<span class="pill badge-orange">partial</span>' : '<span class="pill">no</span>'}</td>
+        <td>${att.utility.toFixed(2)}</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function recompute() {
+    const perms = getSelectedPermissions();
+    const ctrls = getSelectedControls();
+    const budget = parseInt(document.getElementById('attacker-budget').value, 10);
+
+    document.getElementById('perm-count').textContent = perms.length;
+    document.getElementById('control-count').textContent = ctrls.length;
+    document.getElementById('attacker-budget-label').textContent = budget;
+    document.getElementById('defense-cost').textContent = computeDefenseCost(ctrls).toFixed(2);
+
+    const attacks = buildAttackInstances(perms, ctrls);
+
+    const spin = document.getElementById('solver-spinner');
+    const expl = document.getElementById('explanation-box');
+    if (spin) spin.style.display = 'inline-block';
+
+    const { chosenIds, attackerUtility, status } = await solveAttackerPortfolio(attacks, budget);
+
+    renderAttackTable(attacks, chosenIds);
+
+    let loss = 0;
+    for (const a of attacks) { if (chosenIds && chosenIds.has(a.id)) loss += a.loss; }
+    const defenderUtility = -computeDefenseCost(ctrls) - loss;
+
+    document.getElementById('attacker-utility').textContent = attackerUtility.toFixed(2);
+    document.getElementById('defender-utility').textContent = defenderUtility.toFixed(2);
+
+    if (chosenIds && chosenIds.size > 0) {
+      const names = attacks.filter(a => chosenIds.has(a.id)).map(a => a.name);
+      expl.innerHTML = `<strong>Best-response:</strong> ${names.join(', ')}.<br>Budget ${budget}, utility ${attackerUtility.toFixed(2)}, loss ${loss.toFixed(2)}.<br><span style="color:#7dd3fc;">[${status}]</span>`;
+    } else {
+      expl.innerHTML = `<strong>No profitable attacks.</strong><br><span style="color:#7dd3fc;">[${status}]</span>`;
+    }
+    if (spin) spin.style.display = 'none';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[data-permission]').forEach(cb => cb.addEventListener('change', recompute));
+    document.querySelectorAll('input[data-control]').forEach(cb => cb.addEventListener('change', recompute));
+    document.getElementById('attacker-budget').addEventListener('input', recompute);
+    recompute();
+  });
+</script>
+</body>
+</html>
